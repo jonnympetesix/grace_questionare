@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grace Questionnaire</title>
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC2GIhwwlSWuaOQssU3kOg2dhuoHngtGcE",
+            authDomain: "grace-questionnaire.firebaseapp.com",
+            projectId: "grace-questionnaire",
+            storageBucket: "grace-questionnaire.firebasestorage.app",
+            messagingSenderId: "638232378561",
+            appId: "1:638232378561:web:f6919687757f7fa8b6a840",
+            measurementId: "G-RS6QYM94M5"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Make functions globally available
+        window.firebaseDb = db;
+        window.firebaseAddDoc = addDoc;
+        window.firebaseGetDocs = getDocs;
+        window.firebaseCollection = collection;
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            border-left: 5px solid #667eea;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .question-group {
+            margin-bottom: 35px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #764ba2;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+        
+        .question-text {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+            line-height: 1.5;
+        }
+        
+        .rating-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .rating-label {
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .rating-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .rating-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        
+        .rating-option label {
+            cursor: pointer;
+            user-select: none;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .scale-legend {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #e8eaf6;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .scale-legend span {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .submit-btn {
+            display: block;
+            margin: 40px auto 0;
+            padding: 15px 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .success-message {
+            display: none;
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Grace Questionnaire</h1>
+        
+        <div class="instructions">
+            <strong>Instructions:</strong><br>
+            Rate your agreement with each statement from 1 (Strongly Disagree) to 5 (Strongly Agree).
+        </div>
+        
+        <div class="scale-legend">
+            <span><strong>1</strong><br>Strongly Disagree</span>
+            <span><strong>2</strong><br>Disagree</span>
+            <span><strong>3</strong><br>Neutral</span>
+            <span><strong>4</strong><br>Agree</span>
+            <span><strong>5</strong><br>Strongly Agree</span>
+        </div>
+        
+        <form id="questionnaireForm">
+            <div class="question-group">
+                <div class="question-number">Question 1</div>
+                <div class="question-text">Grace is divine help or assistance.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q1_1" name="q1" value="1" required>
+                        <label for="q1_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_2" name="q1" value="2">
+                        <label for="q1_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_3" name="q1" value="3">
+                        <label for="q1_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_4" name="q1" value="4">
+                        <label for="q1_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_5" name="q1" value="5">
+                        <label for="q1_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 2</div>
+                <div class="question-text">Grace is something we earn through good works.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q2_1" name="q2" value="1" required>
+                        <label for="q2_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_2" name="q2" value="2">
+                        <label for="q2_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_3" name="q2" value="3">
+                        <label for="q2_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_4" name="q2" value="4">
+                        <label for="q2_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_5" name="q2" value="5">
+                        <label for="q2_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 3</div>
+                <div class="question-text">Grace is a free gift from God.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q3_1" name="q3" value="1" required>
+                        <label for="q3_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_2" name="q3" value="2">
+                        <label for="q3_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_3" name="q3" value="3">
+                        <label for="q3_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_4" name="q3" value="4">
+                        <label for="q3_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_5" name="q3" value="5">
+                        <label for="q3_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 4</div>
+                <div class="question-text">Grace enables individuals to do what they cannot do on their own.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q4_1" name="q4" value="1" required>
+                        <label for="q4_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_2" name="q4" value="2">
+                        <label for="q4_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_3" name="q4" value="3">
+                        <label for="q4_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_4" name="q4" value="4">
+                        <label for="q4_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_5" name="q4" value="5">
+                        <label for="q4_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 5</div>
+                <div class="question-text">Grace comes only after we have proven ourselves worthy.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q5_1" name="q5" value="1" required>
+                        <label for="q5_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_2" name="q5" value="2">
+                        <label for="q5_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_3" name="q5" value="3">
+                        <label for="q5_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_4" name="q5" value="4">
+                        <label for="q5_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_5" name="q5" value="5">
+                        <label for="q5_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 6</div>
+                <div class="question-text">Grace is present even when we make mistakes.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q6_1" name="q6" value="1" required>
+                        <label for="q6_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q6_2" name="q6" value="2">
+                        <label for="q6_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q6_3" name="q6" value="3">
+                        <label for="q6_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q6_4" name="q6" value="4">
+                        <label for="q6_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q6_5" name="q6" value="5">
+                        <label for="q6_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 7</div>
+                <div class="question-text">Grace can be withdrawn if one disobeys divine laws.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q7_1" name="q7" value="1" required>
+                        <label for="q7_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q7_2" name="q7" value="2">
+                        <label for="q7_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q7_3" name="q7" value="3">
+                        <label for="q7_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q7_4" name="q7" value="4">
+                        <label for="q7_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q7_5" name="q7" value="5">
+                        <label for="q7_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 8</div>
+                <div class="question-text">Grace empowers people to change and grow spiritually.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q8_1" name="q8" value="1" required>
+                        <label for="q8_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q8_2" name="q8" value="2">
+                        <label for="q8_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q8_3" name="q8" value="3">
+                        <label for="q8_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q8_4" name="q8" value="4">
+                        <label for="q8_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q8_5" name="q8" value="5">
+                        <label for="q8_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 9</div>
+                <div class="question-text">Grace is given equally to all people.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q9_1" name="q9" value="1" required>
+                        <label for="q9_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q9_2" name="q9" value="2">
+                        <label for="q9_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q9_3" name="q9" value="3">
+                        <label for="q9_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q9_4" name="q9" value="4">
+                        <label for="q9_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q9_5" name="q9" value="5">
+                        <label for="q9_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 10</div>
+                <div class="question-text">Grace is a constant influence that strengthens us to do good.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q10_1" name="q10" value="1" required>
+                        <label for="q10_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q10_2" name="q10" value="2">
+                        <label for="q10_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q10_3" name="q10" value="3">
+                        <label for="q10_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q10_4" name="q10" value="4">
+                        <label for="q10_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q10_5" name="q10" value="5">
+                        <label for="q10_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 11</div>
+                <div class="question-text">Grace only applies to forgiveness of sins.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q11_1" name="q11" value="1" required>
+                        <label for="q11_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q11_2" name="q11" value="2">
+                        <label for="q11_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q11_3" name="q11" value="3">
+                        <label for="q11_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q11_4" name="q11" value="4">
+                        <label for="q11_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q11_5" name="q11" value="5">
+                        <label for="q11_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 12</div>
+                <div class="question-text">Grace operates through faith rather than through works.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q12_1" name="q12" value="1" required>
+                        <label for="q12_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q12_2" name="q12" value="2">
+                        <label for="q12_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q12_3" name="q12" value="3">
+                        <label for="q12_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q12_4" name="q12" value="4">
+                        <label for="q12_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q12_5" name="q12" value="5">
+                        <label for="q12_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 13</div>
+                <div class="question-text">Grace is something we must continually qualify for.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q13_1" name="q13" value="1" required>
+                        <label for="q13_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q13_2" name="q13" value="2">
+                        <label for="q13_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q13_3" name="q13" value="3">
+                        <label for="q13_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q13_4" name="q13" value="4">
+                        <label for="q13_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q13_5" name="q13" value="5">
+                        <label for="q13_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 14</div>
+                <div class="question-text">Grace and mercy are the same concept.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q14_1" name="q14" value="1" required>
+                        <label for="q14_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q14_2" name="q14" value="2">
+                        <label for="q14_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q14_3" name="q14" value="3">
+                        <label for="q14_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q14_4" name="q14" value="4">
+                        <label for="q14_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q14_5" name="q14" value="5">
+                        <label for="q14_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="question-number">Question 15</div>
+                <div class="question-text">Grace allows progression beyond human capacity.</div>
+                <div class="rating-options">
+                    <div class="rating-option">
+                        <input type="radio" id="q15_1" name="q15" value="1" required>
+                        <label for="q15_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q15_2" name="q15" value="2">
+                        <label for="q15_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q15_3" name="q15" value="3">
+                        <label for="q15_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q15_4" name="q15" value="4">
+                        <label for="q15_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q15_5" name="q15" value="5">
+                        <label for="q15_5">5</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Questionnaire</button>
+            <div class="success-message" id="successMessage">
+                ✓ Thank you! Your responses have been submitted successfully.
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Form submission handler
+        document.getElementById('questionnaireForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Collect all responses
+            const responses = {
+                timestamp: new Date().toISOString(),
+                answers: {}
+            };
+
+            for (let i = 1; i <= 15; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    responses.answers[`Question ${i}`] = parseInt(selected.value);
+                }
+            }
+
+            try {
+                // Save to Firebase
+                await window.firebaseAddDoc(window.firebaseCollection(window.firebaseDb, 'grace_responses'), {
+                    timestamp: responses.timestamp,
+                    answers: responses.answers,
+                    submittedAt: new Date()
+                });
+
+                console.log('Response saved to Firebase successfully');
+
+                // Show success message
+                document.getElementById('successMessage').style.display = 'block';
+
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('successMessage').style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                console.error('Error saving to Firebase:', error);
+                alert('Error saving response: ' + error.message);
+            }
+        });
+
+        // Function to view all responses from Firebase
+        async function viewResponses() {
+            try {
+                const snapshot = await window.firebaseGetDocs(window.firebaseCollection(window.firebaseDb, 'grace_responses'));
+                const responses = [];
+                snapshot.forEach(doc => {
+                    responses.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                console.log('All Responses:', responses);
+                console.log('Total responses:', responses.length);
+                return responses;
+            } catch (error) {
+                console.error('Error fetching responses:', error);
+            }
+        }
+
+        // Function to download responses as JSON file
+        async function downloadResponses() {
+            try {
+                const snapshot = await window.firebaseGetDocs(window.firebaseCollection(window.firebaseDb, 'grace_responses'));
+                const responses = [];
+                snapshot.forEach(doc => {
+                    responses.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                const dataStr = JSON.stringify(responses, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `grace_responses_${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+            } catch (error) {
+                console.error('Error downloading responses:', error);
+            }
+        }
+    </script>
+</body>
+</html>
